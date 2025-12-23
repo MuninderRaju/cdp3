@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET CDP Quiz - Part 3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #fdfdfd; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #fff5f5; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ffebeb; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: #fff; border-left: 5px solid #ff416c; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .option-item { margin-bottom: 10px; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .option-item label:hover { background: #fff0f0; border-color: #ff416c; }
+        #submit-btn { width: 100%; padding: 15px; background: #e91e63; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #ff416c; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #28a745; background: #f4fff6; }
+        .wrong-card { border-left: 5px solid #dc3545; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET CDP Part 3</h1>
+        <p>మూర్తిమత్వం, ప్రజ్ఞ మరియు వైయక్తిక భేదాలు</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #d93025; font-size: 1.2rem;">Time Left: 30:00</div>
+        <div id="q-counter">Questions: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Quiz</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2 style="color: #ff416c;">ఫలితాలు</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:5px;">Restart Quiz</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>Prepared by: A Muninder Raju</strong></p>
+        <p>GHM CHINCHOLI B, District Nirmal</p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "ప్రజ్ఞలో 'ద్వికారక సిద్ధాంతాన్ని' (Two-Factor Theory) ప్రతిపాదించిన వారు? | Who proposed the Two-Factor Theory of Intelligence?",
+            options: ["థర్ స్టన్ | Thurstone", "స్పియర్ మన్ | Spearman", "గిల్ ఫోర్డ్ | Guilford", "గార్డనర్ | Gardner"],
+            correct: 1
+        },
+        {
+            q: "వ్యక్తుల మధ్య ఉండే తేడాలను ఏమంటారు? | What are the differences between individuals called?",
+            options: ["అంతర వైయక్తిక భేదాలు | Inter-individual differences", "అంతర్గత వైయక్తిక భేదాలు | Intra-individual differences", "సాంఘిక భేదాలు", "మానసిక భేదాలు"],
+            correct: 0
+        },
+        {
+            q: "మూర్తిమత్వ రకాల్లో 'అంతర్ముఖులు మరియు బహిర్ముఖులు' (Introverts and Extroverts) అని వర్గీకరించిన వారు? | Who classified personality into Introverts and Extroverts?",
+            options: ["హిప్పోక్రెటిస్", "క్రిష్మర్", "సి.జి. యుంగ్ | C.G. Jung", "షెల్డన్"],
+            correct: 2
+        },
+        {
+            q: "ప్రజ్ఞా మాపనంలో 'Mental Age' (మానసిక వయస్సు) అనే భావనను ప్రవేశపెట్టిన వారు? | Who introduced the concept of 'Mental Age'?",
+            options: ["బినే | Binet", "స్టెర్న్", "తర్మాన్", "వెచ్ స్లర్"],
+            correct: 0
+        },
+        {
+            q: "మూర్తిమత్వంలో 'Id, Ego, Super Ego' అనే అంశాలను వివరించిన సిద్ధాంతం? | Which theory explains Id, Ego, and Super Ego?",
+            options: ["నిర్మితి సిద్ధాంతం", "మనోవిశ్లేషణ సిద్ధాంతం | Psychoanalytic theory", "లక్షణ సిద్ధాంతం", "మానవతావాద సిద్ధాంతం"],
+            correct: 1
+        },
+        {
+            q: "ప్రతిభావంతులైన పిల్లల ఐక్యూ (Gifted Children IQ) సాధారణంగా ఎంత ఉంటుంది? | What is the typical IQ of gifted children?",
+            options: ["90 - 110", "110 - 120", "130 లేదా అంతకంటే ఎక్కువ", "70 కంటే తక్కువ"],
+            correct: 2
+        },
+        {
+            q: "TAT (Thematic Apperception Test) లో ఉండే మొత్తం కార్డుల సంఖ్య? | Total number of cards in TAT?",
+            options: ["10", "20", "31", "40"],
+            correct: 2
+        },
+        {
+            q: "షెల్డన్ వర్గీకరణ ప్రకారం 'ఎండోమార్ఫిక్' (Endomorphic) వ్యక్తుల లక్షణం? | Characteristic of Endomorphic individuals according to Sheldon?",
+            options: ["బలంగా, కండరాలతో ఉండటం", "సన్నగా, పొడవుగా ఉండటం", "లావుగా, మెత్తగా, ఆనందంగా ఉండటం", "కోపంగా ఉండటం"],
+            correct: 2
+        },
+        {
+            q: "గిల్ ఫోర్డ్ ప్రజ్ఞా నిర్మితి నమూనాలో (SI Model) ఉండే మొత్తం సామర్థ్యాల సంఖ్య? | Total abilities in Guilford's Structure of Intellect model?",
+            options: ["120", "150", "180", "పైవన్నీ (వివిధ దశల్లో)"],
+            correct: 3
+        },
+        {
+            q: "ఒక వ్యక్తి తనలోని భావాలను అణచివేయడాన్ని ఏమంటారు? | Suppressing one's own feelings is called?",
+            options: ["దమనం | Repression", "ప్రతిగమనం | Regression", "స్థిరీకరణం", "విస్థాపనం"],
+            correct: 0
+        },
+        {
+            q: "ప్రజ్ఞా పరీక్షల్లో 'Raven's Progressive Matrices' ఏ రకమైన పరీక్ష? | What type of test is Raven's Progressive Matrices?",
+            options: ["భాషా ప్రజ్ఞా పరీక్ష", "అభాషా ప్రజ్ఞా పరీక్ష (Non-verbal)", "సామూహిక భాషా పరీక్ష", "వ్యక్తిగత భాషా పరీక్ష"],
+            correct: 1
+        },
+        {
+            q: "మూర్తిమత్వ లక్షణ సిద్ధాంతాల్లో 'కార్డినల్ లక్షణాలు' గురించి చెప్పిన వారు? | Who talked about 'Cardinal Traits' in personality?",
+            options: ["కాటెల్", "ఆల్ పోర్ట్ | Allport", "ఐసెంక్", "ఫ్రాయిడ్"],
+            correct: 1
+        },
+        {
+            q: "ఎమోషనల్ ఇంటెలిజెన్స్ (Emotional Intelligence) పుస్తక రచయిత? | Author of the book 'Emotional Intelligence'?",
+            options: ["డేనియల్ గోల్ మన్ | Daniel Goleman", "సలోవే", "మేయర్", "పీటర్"],
+            correct: 0
+        },
+        {
+            q: "సృజనాత్మకత (Creativity) దేనితో సంబంధం కలిగి ఉంటుంది? | Creativity is related to?",
+            options: ["ఏకముఖ ఆలోచన | Convergent thinking", "బహుముఖ ఆలోచన | Divergent thinking", "కేంద్రీకృత ఆలోచన", "ఏదీ కాదు"],
+            correct: 1
+        },
+        {
+            q: "ఒక శిశువు కోపం వచ్చినప్పుడు నేలపై పడి దొర్లడం ఏ రకమైన రక్షక తంత్రం? | A child rolling on floor when angry is which defense mechanism?",
+            options: ["హేతుకీకరణ", "ప్రతిగమనం | Regression", "పరిహారం", "ప్రక్షేపణం"],
+            correct: 1
+        },
+        {
+            q: "కాటెల్ రూపొందించిన '16 PF' దేనిని మాపనం చేస్తుంది? | What does Cattell's '16 PF' measure?",
+            options: ["ప్రజ్ఞ", "అభిరుచి", "మూర్తిమత్వం | Personality", "వైఖరి"],
+            correct: 2
+        },
+        {
+            q: "మానసిక వైకల్యం (Mental Retardation) గల పిల్లల ఐక్యూ పరిధి? | IQ range of mentally retarded children?",
+            options: ["90 పైన", "110 పైన", "70 కంటే తక్కువ", "80-90"],
+            correct: 2
+        },
+        {
+            q: "ప్రజ్ఞలో 'బహుకారక సిద్ధాంతాన్ని' (Multi-factor Theory) ప్రతిపాదించిన వారు? | Who proposed the Multi-factor Theory of Intelligence?",
+            options: ["థోర్న్ డైక్ | Thorndike", "థర్ స్టన్", "గిల్ ఫోర్డ్", "గార్డనర్"],
+            correct: 0
+        },
+        {
+            q: "మూర్తిమత్వ పరీక్షల్లో 'SCT' (Sentence Completion Test) దేనిని తెలుపుతుంది? | What does 'SCT' indicate in personality tests?",
+            options: ["అసంపూర్ణ వాక్యాలను పూర్తి చేయడం", "చిత్రాలు గీయడం", "కథలు చెప్పడం", "ప్రశ్నలకు సమాధానాలు ఇవ్వడం"],
+            correct: 0
+        },
+        {
+            q: "సమయస్ఫూర్తిగా వ్యవహరించడం ఏ ప్రజ్ఞకు ఉదాహరణ? | Acting with presence of mind is an example of which intelligence?",
+            options: ["అమూర్త ప్రజ్ఞ", "మూర్త ప్రజ్ఞ", "సాంఘిక ప్రజ్ఞ | Social intelligence", "యాంత్రిక ప్రజ్ఞ"],
+            correct: 2
+        },
+        {
+            q: "మానసిక వయస్సు (MA) 12 ఏళ్లు, శారీరక వయస్సు (CA) 10 ఏళ్లు ఉన్న బాలుడి ఐక్యూ? | IQ of a boy with MA 12 and CA 10?",
+            options: ["100", "120", "80", "110"],
+            correct: 1
+        },
+        {
+            q: "పిల్లల్లో 'ఎలక్ట్రా కాంప్లెక్స్' (Electra Complex) దేనిని సూచిస్తుంది? | What does 'Electra Complex' refer to in children?",
+            options: ["కుమారుడికి తల్లిపై ప్రేమ", "కుమార్తెకు తండ్రిపై ప్రేమ", "తోబుట్టువుల మధ్య గొడవ", "తండ్రికి కుమార్తెపై కోపం"],
+            correct: 1
+        },
+        {
+            q: "థర్ స్టన్ ప్రతిపాదించిన 'ప్రాథమిక మానసిక సామర్థ్యాలు' (PMA) ఎన్ని? | How many Primary Mental Abilities did Thurstone propose?",
+            options: ["5", "7", "9", "11"],
+            correct: 1
+        },
+        {
+            q: "ఒక విద్యార్థి చదువులో వెనుకబడి ఆటల్లో రాణించడం ఏ రకమైన రక్షక తంత్రం? | Backward in studies but excelling in sports is which defense mechanism?",
+            options: ["విస్థాపనం", "పరిహారం | Compensation", "తాదాత్మీకరణం", "దమనం"],
+            correct: 1
+        },
+        {
+            q: "స్వయం అపరాధ భావన (Sense of Guilt) ఏర్పడే ఎరిక్సన్ వికాస దశ? | Erikson's stage where Sense of Guilt develops?",
+            options: ["చొరవ vs అపరాధం | Initiative vs Guilt", "పరిశ్రమ vs న్యూనత", "నమ్మకం vs అవిశ్వాసం", "గుర్తింపు vs పాత్ర సందిగ్ధత"],
+            correct: 0
+        },
+        {
+            q: "ప్రజ్ఞా మాపనంలో 'IQ' అనే పదాన్ని మొదటగా వాడిన వారు? | Who first used the term 'IQ'?",
+            options: ["విలియం స్టెర్న్ | William Stern", "బినే", "తర్మాన్", "కాటెల్"],
+            correct: 0
+        },
+        {
+            q: "సృజనాత్మకత గల వ్యక్తుల్లో ఉండే ప్రధాన లక్షణం? | Main trait of creative people?",
+            options: ["జ్ఞాపకశక్తి", "ఉత్సుకత (Curiosity)", "భయం", "అణకువ"],
+            correct: 1
+        },
+        {
+            q: "కౌమార దశను 'ఒత్తిడి మరియు అలజడితో కూడిన దశ' అన్న వారు? | Who called adolescence a 'period of storm and stress'?",
+            options: ["స్టాన్లీ హాల్ | Stanley Hall", "రోస్", "కిల్ పాట్రిక్", "హర్లాక్"],
+            correct: 0
+        },
+        {
+            q: "ప్రజ్ఞ యొక్క 'క్రమానుగత సిద్ధాంతాన్ని' (Hierarchical Theory) ప్రతిపాదించిన వారు? | Who proposed the Hierarchical Theory of Intelligence?",
+            options: ["బినే", "పియాజే", "సిరిల్ బర్ట్ & వెర్నాన్ | Cyril Burt & Vernon", "స్పియర్ మన్"],
+            correct: 2
+        },
+        {
+            q: "ఒక వ్యక్తి తన కోపాన్ని ఉన్నతాధికారిపై చూపలేక భార్యపై చూపడం? | Expressing anger towards wife instead of boss is?",
+            options: ["ప్రక్షేపణం", "విస్థాపనం | Displacement", "దమనం", "హేతుకీకరణ"],
+            correct: 1
+        }
+    ];
+
+    let timer;
+    let timeLeft = 1800;
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) { clearInterval(timer); submitQuiz(); }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        clearInterval(timer);
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>Q${index + 1}:</strong> ${q.q}</p>
+                <p>Your Answer: ${userAns === -1 ? 'None' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:green; font-weight:bold;">Correct Answer: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `You scored ${score} out of 30`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = () => { renderQuestions(); startTimer(); };
+</script>
+</body>
+</html>
